@@ -1,0 +1,20 @@
+version: "3.8"
+
+services:
+  frontend:
+    build: .
+    container_name: frontend_app
+    environment:
+      VITE_AUTH_API_URL: ${VITE_AUTH_API_URL:-http://auth_backend_app:8000}
+    ports:
+      - "5173:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    command: sh -c "npm run dev -- --host 0.0.0.0 --port 5173"
+    networks:
+      - job_portal_network
+
+networks:
+  job_portal_network:
+    driver: bridge
