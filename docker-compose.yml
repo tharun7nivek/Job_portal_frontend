@@ -5,7 +5,7 @@ services:
     build: .
     container_name: frontend_app
     environment:
-      VITE_AUTH_API_URL: ${VITE_AUTH_API_URL:-http://auth_backend_app:8000}
+      VITE_AUTH_API_URL: ${VITE_AUTH_API_URL:-http://localhost:8000}
     ports:
       - "5173:5173"
     volumes:

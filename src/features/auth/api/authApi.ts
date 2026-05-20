@@ -50,12 +50,16 @@ export async function login(credentials: LoginCredentials): Promise<AuthTokenRes
   body.set('username', credentials.email)
   body.set('password', credentials.password)
 
+  console.log('[auth] login request to:', `${AUTH_API_BASE_URL}/login`)
+
   try {
     const response = await axios.post(`${AUTH_API_BASE_URL}/login`, body.toString(), {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
     })
+
+    console.log('[auth] login success:', response.data)
 
     if (!isBackendTokenResponse(response.data)) {
       throw new Error('Unable to sign in right now.')
@@ -66,6 +70,8 @@ export async function login(credentials: LoginCredentials): Promise<AuthTokenRes
       tokenType: 'bearer',
     }
   } catch (error) {
+    console.error('[auth] login error:', error)
+
     if (axios.isAxiosError(error)) {
       throw new Error(getErrorMessage(error.response?.data))
     }
@@ -79,11 +85,15 @@ export async function login(credentials: LoginCredentials): Promise<AuthTokenRes
 }
 
 export async function signup(credentials: SignupCredentials): Promise<AuthTokenResponse> {
+  console.log('[auth] signup request to:', `${AUTH_API_BASE_URL}/signup`)
+
   try {
     const response = await axios.post(`${AUTH_API_BASE_URL}/signup`, {
       email: credentials.email,
       password: credentials.password,
     })
+
+    console.log('[auth] signup success:', response.data)
 
     if (!isBackendTokenResponse(response.data)) {
       throw new Error('Unable to create account right now.')
@@ -94,6 +104,8 @@ export async function signup(credentials: SignupCredentials): Promise<AuthTokenR
       tokenType: 'bearer',
     }
   } catch (error) {
+    console.error('[auth] signup error:', error)
+
     if (axios.isAxiosError(error)) {
       throw new Error(getErrorMessage(error.response?.data))
     }
