@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 
-import type { LoginCredentials } from '../types'
+import type { LoginCredentials } from '../types/authTypes'
 
 interface LoginFormProps {
   email: string

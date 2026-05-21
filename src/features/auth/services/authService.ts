@@ -1,7 +1,7 @@
 import axios from 'axios'
 
-import { AUTH_API_BASE_URL } from '../../../app/config/environment'
-import type { AuthTokenResponse, LoginCredentials, SignupCredentials } from '../types'
+import { AppConfig } from '../../../app/config/app.config'
+import type { AuthTokenResponse, LoginCredentials, SignupCredentials } from '../types/authTypes'
 
 type BackendTokenResponse = {
   access_token: string
@@ -17,9 +17,9 @@ function isBackendTokenResponse(payload: unknown): payload is BackendTokenRespon
   return typeof candidate.access_token === 'string' && typeof candidate.token_type === 'string'
 }
 
-function getErrorMessage(payload: unknown): string {
+function getErrorMessage(payload: unknown, fallback: string): string {
   if (!payload || typeof payload !== 'object') {
-    return 'Unable to sign in right now.'
+    return fallback
   }
 
   const candidate = payload as {
@@ -37,29 +37,26 @@ function getErrorMessage(payload: unknown): string {
 
   if (Array.isArray(candidate.detail) && candidate.detail.length > 0) {
     const firstMessage = candidate.detail[0]?.msg
+
     if (firstMessage) {
       return firstMessage
     }
   }
 
-  return 'Unable to sign in right now.'
+  return fallback
 }
 
-export async function login(credentials: LoginCredentials): Promise<AuthTokenResponse> {
+async function login(credentials: LoginCredentials): Promise<AuthTokenResponse> {
   const body = new URLSearchParams()
   body.set('username', credentials.email)
   body.set('password', credentials.password)
 
-  console.log('[auth] login request to:', `${AUTH_API_BASE_URL}/login`)
-
   try {
-    const response = await axios.post(`${AUTH_API_BASE_URL}/login`, body.toString(), {
+    const response = await axios.post(`${AppConfig.AUTH_API_BASE_URL}/login`, body.toString(), {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
     })
-
-    console.log('[auth] login success:', response.data)
 
     if (!isBackendTokenResponse(response.data)) {
       throw new Error('Unable to sign in right now.')
@@ -70,30 +67,24 @@ export async function login(credentials: LoginCredentials): Promise<AuthTokenRes
       tokenType: 'bearer',
     }
   } catch (error) {
-    console.error('[auth] login error:', error)
-
     if (axios.isAxiosError(error)) {
-      throw new Error(getErrorMessage(error.response?.data))
+      throw new Error(getErrorMessage(error.response?.data, 'Unable to sign in right now.'), { cause: error })
     }
 
     if (error instanceof Error) {
-      throw error
+      throw new Error(error.message, { cause: error })
     }
 
-    throw new Error('Unable to sign in right now.')
+    throw new Error('Unable to sign in right now.', { cause: error })
   }
 }
 
-export async function signup(credentials: SignupCredentials): Promise<AuthTokenResponse> {
-  console.log('[auth] signup request to:', `${AUTH_API_BASE_URL}/signup`)
-
+async function signup(credentials: SignupCredentials): Promise<AuthTokenResponse> {
   try {
-    const response = await axios.post(`${AUTH_API_BASE_URL}/signup`, {
+    const response = await axios.post(`${AppConfig.AUTH_API_BASE_URL}/signup`, {
       email: credentials.email,
       password: credentials.password,
     })
-
-    console.log('[auth] signup success:', response.data)
 
     if (!isBackendTokenResponse(response.data)) {
       throw new Error('Unable to create account right now.')
@@ -104,16 +95,19 @@ export async function signup(credentials: SignupCredentials): Promise<AuthTokenR
       tokenType: 'bearer',
     }
   } catch (error) {
-    console.error('[auth] signup error:', error)
-
     if (axios.isAxiosError(error)) {
-      throw new Error(getErrorMessage(error.response?.data))
+      throw new Error(getErrorMessage(error.response?.data, 'Unable to create account right now.'), { cause: error })
     }
 
     if (error instanceof Error) {
-      throw error
+      throw new Error(error.message, { cause: error })
     }
 
-    throw new Error('Unable to create account right now.')
+    throw new Error('Unable to create account right now.', { cause: error })
   }
+}
+
+export const authService = {
+  login,
+  signup,
 }
