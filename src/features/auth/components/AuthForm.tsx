@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react'
 
-import type { AuthMode, LoginCredentials, SignupCredentials } from '../types'
+import type { AuthMode, LoginCredentials, SignupCredentials } from '../types/authTypes'
 
 interface AuthFormProps {
   mode: AuthMode

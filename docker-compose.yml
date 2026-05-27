@@ -6,11 +6,11 @@ services:
     container_name: frontend_app
     environment:
       VITE_AUTH_API_URL: ${VITE_AUTH_API_URL:-http://localhost:8000}
+      VITE_CORE_API_URL: ${VITE_CORE_API_URL:-http://localhost:8001}
     ports:
       - "5173:5173"
     volumes:
       - .:/app
-      - /app/node_modules
     command: sh -c "npm run dev -- --host 0.0.0.0 --port 5173"
     networks:
       - job_portal_network
